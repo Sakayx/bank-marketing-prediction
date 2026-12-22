@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Отклик на вклад</title>
+<style>
+body{font:18px Arial;background:#f0f5f7;color:#15304a;margin:22px}
+form{margin:auto;max-width:1080px;padding:24px;background:white}
+h2{margin:0 0 16px}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+input,select,button{display:block;width:100%;margin-top:5px;font:inherit;box-sizing:border-box;padding:8px;border:1px solid #7998ac;border-radius:4px}
+button{color:white;background:#006965;align-self:end;cursor:pointer}
+output{display:block;margin-top:18px;border-top:1px solid #ccd9dd;padding-top:14px}
+b{color:#006965}strong{color:#a03922}p{margin:12px 0 0}
+</style>
+<form method="post">
+<h2>Срочный вклад · оценка до звонка</h2>
+<section>
+{% for col, label, value in inputs %}
+<label>{{ label }}
+{% if col in options %}
+<select name="{{ col }}">{% for v in options[col] %}<option {{ 'selected' if v==value }}>{{ v }}</option>{% endfor %}</select>
+{% else %}<input name="{{ col }}" value="{{ value }}" maxlength="12">{% endif %}</label>
+{% endfor %}
+<button>Проверить</button></section>
+{% if error %}<output><strong>{{ error }}</strong></output>
+{% elif answer %}
+{% set p,w = answer %}
+<output><b>{{ 'Приоритетный контакт' if p>=t else 'Обычная очередь' }}</b>
+ · согласие {{ '%.1f'|format(100*p) }}% · риск отказа {{ '%.1f'|format(100*(1-p)) }}% · порог {{ '%.0f'|format(t*100) }}%
+<p>Вклад SHAP в оценку согласия, п. п.</p>
+<p>{% for c in w.index[:5] %}{{ c }} <b>{{ '%+.2f'|format(100*w[c]) }}</b>{{ ' · ' if not loop.last }}{% endfor %}</p></output>
+{% endif %}
+</form></html>
